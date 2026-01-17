@@ -146,12 +146,16 @@ difficultyButtons.forEach(btn => {
 });
 
 function navigateIfReady() {
-  if (chosenFunction && chosenDifficulty) {
-    setTimeout(() => {
-      window.location.href = 'game.html';
-    }, 300);
-  }
+    if (chosenFunction && chosenDifficulty) {
+        setTimeout(() => {
+            sessionStorage.setItem('gameStarted', 'true');
+            window.location.href = 'game.html';
+        }, 300);
+    }
 }
+
+
+
 </script>
 
 <!-- DARK MODE SCRIPT (SAFE) -->

@@ -246,3 +246,45 @@ body.dark .selection-banner {
 body.dark .selection-banner strong {
   color: #ffffff;          /* highlight selected values */
 }
+
+
+
+/* ---------- SCORE CHANGE FEEDBACK ---------- */
+#scoreFlash {
+  position: absolute;
+  right: 16px;
+  top: 8px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  opacity: 0;
+  transform: translateY(0);
+  pointer-events: none;
+}
+
+.selection-banner {
+  position: relative; /* anchor for scoreFlash */
+}
+#score {
+  font-weight: 500; /* normal state */
+}
+.score-animate {
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.score-positive {
+  color: #16a34a;
+  font-weight: 800;      
+  transform: translateY(-2px) scale(1.08);
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.score-negative {
+  color: #dc2626;
+  font-weight: 800;      
+  transform: translateY(2px) scale(1.08);
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+/* Dark mode */
+body.dark .score-positive { color: #4ade80; }
+body.dark .score-negative { color: #f87171; }

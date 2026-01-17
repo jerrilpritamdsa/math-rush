@@ -1,9 +1,28 @@
-const scoreEl = document.getElementById('score');
+// ---------- HARD GAME ENTRY GUARD ----------
+
+
+const fromModePage = sessionStorage.getItem('gameStarted');
+
+if (!fromModePage) {
+    window.location.replace('choose_mode.html');
+}
+
+
+
 const questionEl = document.getElementById('questionText');
 const answerInput = document.getElementById('answerInput');
 const submitBtn = document.getElementById('submitBtn');
 const timerText = document.getElementById('timerText');
 const saveBackBtn = document.getElementById('saveBackBtn');
+let scoreEl;
+saveBackBtn.addEventListener('click', () => {
+    sessionStorage.removeItem('gameStarted');
+    localStorage.removeItem('savedScore');
+    window.location.href = 'choose_mode.html';
+});
+
+
+
 const selectionBanner = document.getElementById('selectionBanner');
 
 const difficultyLabel =
@@ -17,18 +36,40 @@ const isRandomMode = gameFunction === 'random';
 let score =
     parseInt(localStorage.getItem('savedScore')) || 0;
 
-scoreEl.textContent = score;
+function animateScore(isPositive) {
+    const scoreEl = document.getElementById('score');
+    if (!scoreEl) return;
 
+    scoreEl.classList.remove('score-positive', 'score-negative');
 
-function updateBanner(){
-    if (!selectionBanner) return;
+    // Force reflow to retrigger animation
+    void scoreEl.offsetWidth;
 
-    selectionBanner.innerHTML = `
-        You have selected <strong>${gameFunction.toUpperCase()}</strong> |
-        <strong>${difficultyLabel}</strong> |
-        <strong>Score: ${score}</strong>
-    `;
+    scoreEl.classList.add(isPositive ? 'score-positive' : 'score-negative');
+
+    setTimeout(() => {
+        scoreEl.classList.remove('score-positive', 'score-negative');
+    }, 300);
 }
+
+
+
+const bannerText = document.getElementById('bannerText');
+
+function updateBanner() {
+    bannerText.innerHTML = `
+      You have selected <strong>${gameFunction.toUpperCase()}</strong> |
+      <strong>${difficultyLabel}</strong> |
+      Score: <span id="score">${score}</span>
+    `;
+
+    // re-bind score element AFTER render
+    scoreEl = document.getElementById('score');
+}
+
+
+
+
 
 updateBanner();
 
@@ -309,10 +350,7 @@ function getNextQuestion(){
     return functions[gameFunction].generate(difficulty);
 }
 
-let current = getNextQuestion();
 
-questionEl.textContent = current.text;
-answerInput.focus();
 
 function startTimer(){
     clearInterval(timerInterval);
@@ -343,31 +381,72 @@ function skipQuestion(){
     startTimer();
 }
 
+const scoreFlash = document.getElementById('scoreFlash');
+let flashTimeout = null;
+
+function showScoreFlash(amount) {
+    // Clear previous flash if still visible
+    if (flashTimeout) {
+        clearTimeout(flashTimeout);
+    }
+
+    scoreFlash.textContent = (amount > 0 ? '+' : '') + amount;
+    scoreFlash.className = amount > 0
+        ? 'score-positive'
+        : 'score-negative';
+
+    scoreFlash.style.opacity = '1';
+
+    // Hide after 2 seconds
+    flashTimeout = setTimeout(() => {
+        scoreFlash.style.opacity = '0';
+    }, 2000);
+}
+
+
+
 function checkAnswer(){
     clearInterval(timerInterval);
-    const guess = parseFloat(answerInput.value);
-    const fn = functions[gameFunction];
-    if (!isNaN(guess)) {
-        const correct = fn.check(current.ans, guess, current.c, difficulty);
-        score += correct ? randPts(...current.c.gain) : -randPts(...current.c.loss);
-        scoreEl.textContent = score;
-        localStorage.setItem('savedScore', score);
-        updateBanner();
 
+    const rawInput = answerInput.value.trim();
+    const fn = functions[gameFunction];
+
+    let correct = false;
+
+    if (rawInput !== '') {
+        const guess = parseFloat(rawInput);
+        if (!isNaN(guess)) {
+            correct = fn.check(current.ans, guess, current.c, difficulty);
+        }
     }
-    answerInput.value='';
+
+    const delta = correct
+        ? randPts(...current.c.gain)
+        : -randPts(...current.c.loss);
+
+    score += delta;
+    scoreEl.textContent = score;
+    localStorage.setItem('savedScore', score);
+    updateBanner();
+    animateScore(delta > 0);
+
+
+    // showScoreFlash(delta);
+
+    answerInput.value = '';
     current = getNextQuestion();
     questionEl.textContent = current.text;
     startTimer();
 }
 
+
+
 submitBtn.addEventListener('click',checkAnswer);
 answerInput.addEventListener('keydown',e=>{ if(e.key==='Enter') checkAnswer(); });
 
-saveBackBtn.addEventListener('click',()=>{
-    localStorage.setItem('savedScore', score);
-    window.location.href = 'choose_mode.html';
-});
 
-
+let current = getNextQuestion();
+questionEl.textContent = current.text;
+answerInput.focus();
 startTimer();
+
