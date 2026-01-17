@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>MathRush</title>
+
+  <meta name="description" content="Train your brain with MathRush — a fast-paced challenge covering addition, fractions, roots, squares, cubes, and more. Pick your difficulty and race against time." />
+
+  <link rel="icon" href="favicon.ico" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- DARK MODE TOGGLE -->
+    <div class="theme-toggle">
+      <label class="switch">
+        <input type="checkbox" id="darkModeToggle">
+        <span class="slider"></span>
+      </label>
+      <span class="toggle-label">Dark Mode</span>
+    </div>
+
+    <!-- REQUIRED FOR JS (hidden score) -->
+    <span id="score" style="display:none">0</span>
+
+    <div class="selection-banner" id="selectionBanner"></div>
+
+    <h1>MathRush</h1>
+
+    <div id="timerText">00:00</div>
+
+    <div id="questionContainer">
+      <p id="questionText"></p>
+
+      <input
+        type="text"
+        id="answerInput"
+        placeholder="Type your answer and press Enter"
+        autofocus
+      />
+
+      <button id="submitBtn">Submit</button>
+    </div>
+
+    <div class="controls">
+      <button id="saveBackBtn">Save & Back</button>
+    </div>
+
+    <div id="feedback"></div>
+
+  </div>
+
+  <!-- GAME LOGIC -->
+  <script src="script.js"></script>
+
+  <!-- DARK MODE SCRIPT (SAFE & CORRECT) -->
+  <script>
+    const toggle = document.getElementById('darkModeToggle');
+
+    if (toggle) {
+      const isDark = localStorage.getItem('darkMode') === 'true';
+
+      if (isDark) {
+        document.body.classList.add('dark');
+        toggle.checked = true;
+      }
+
+      toggle.addEventListener('change', () => {
+        document.body.classList.toggle('dark');
+        localStorage.setItem('darkMode', toggle.checked);
+      });
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Choose Function & Difficulty</title>
+
+  <meta name="description" content="Train your brain with MathRush — a fast-paced challenge covering arithmetic, roots, powers, fractions, and more. Pick your difficulty and race against time.">
+
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin-top: 40px;
+    }
+
+    h1 { margin-bottom: 20px; }
+
+    .section {
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .button-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .button-grid button {
+  padding: 10px 18px;
+  font-size: 15px;
+  cursor: pointer;
+  border-radius: 6px;
+  border: 1px solid #333;
+  background: #ffffff;
+  color: #111;              /* ✅ FIX: force visible text */
+  transition: 0.2s;
+  min-width: 160px;
+}
+
+
+    .button-grid button.selected {
+      background: #333;
+      color: white;
+      border-color: #333;
+    }
+    body.dark .button-grid button {
+  background: #020617;
+  color: #e5e7eb;
+  border-color: #334155;
+}
+
+body.dark .button-grid button.selected {
+  background: #e5e7eb;
+  color: #020617;
+}
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- DARK MODE TOGGLE -->
+  <div class="theme-toggle">
+    <label class="switch">
+      <input type="checkbox" id="darkModeToggle">
+      <span class="slider"></span>
+    </label>
+    <span class="toggle-label">Dark Mode</span>
+  </div>
+
+  <h1>Choose Function & Difficulty</h1>
+
+  <div class="section">
+    <h2>Select Function</h2>
+
+    <div class="button-grid" id="functionGrid">
+      <button data-function="addition">a + b &nbsp; Addition</button>
+      <button data-function="subtraction">a − b &nbsp; Subtraction</button>
+      <button data-function="multiplication">a × b &nbsp; Multiplication</button>
+      <button data-function="division">a ÷ b &nbsp; Division</button>
+      <button data-function="indices">xⁿ &nbsp; Indices</button>
+      <button data-function="squares">x² &nbsp; Squares</button>
+      <button data-function="cubes">x³ &nbsp; Cubes</button>
+      <button data-function="sqrt">√x &nbsp; Square Root</button>
+      <button data-function="fractions">a ⁄ b &nbsp; Fractions</button>
+      <button data-function="random">Mixed &nbsp; Random</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Select Effort Level</h2>
+
+    <div class="button-grid" id="difficultyGrid">
+      <button data-difficulty="1">Effortless</button>
+      <button data-difficulty="2">Easy</button>
+      <button data-difficulty="3">Medium</button>
+      <button data-difficulty="4">Hard</button>
+      <button data-difficulty="5">Crazy</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- GAME LOGIC -->
+<script>
+let chosenFunction = '';
+let chosenDifficulty = '';
+let chosenDifficultyLabel = '';
+
+const functionButtons = document.querySelectorAll('#functionGrid button');
+const difficultyButtons = document.querySelectorAll('#difficultyGrid button');
+
+functionButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    functionButtons.forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+
+    chosenFunction = btn.dataset.function;
+    localStorage.setItem('gameFunction', chosenFunction);
+    navigateIfReady();
+  });
+});
+
+difficultyButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    difficultyButtons.forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+
+    chosenDifficulty = btn.dataset.difficulty;
+    chosenDifficultyLabel = btn.textContent;
+
+    localStorage.setItem('gameDifficulty', chosenDifficulty);
+    localStorage.setItem('gameDifficultyLabel', chosenDifficultyLabel);
+    navigateIfReady();
+  });
+});
+
+function navigateIfReady() {
+  if (chosenFunction && chosenDifficulty) {
+    setTimeout(() => {
+      window.location.href = 'game.html';
+    }, 300);
+  }
+}
+</script>
+
+<!-- DARK MODE SCRIPT (SAFE) -->
+<script>
+  const toggle = document.getElementById('darkModeToggle');
+
+  if (toggle) {
+    const isDark = localStorage.getItem('darkMode') === 'true';
+
+    if (isDark) {
+      document.body.classList.add('dark');
+      toggle.checked = true;
+    }
+
+    toggle.addEventListener('change', () => {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('darkMode', toggle.checked);
+    });
+  }
+</script>
+
+</body>
+</html>
