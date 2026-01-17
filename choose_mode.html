@@ -148,6 +148,7 @@ difficultyButtons.forEach(btn => {
 function navigateIfReady() {
     if (chosenFunction && chosenDifficulty) {
         setTimeout(() => {
+            sessionStorage.setItem('freshStart', 'true');
             sessionStorage.setItem('gameStarted', 'true');
             window.location.href = 'game.html';
         }, 300);

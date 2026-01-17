@@ -35,6 +35,17 @@ const isRandomMode = gameFunction === 'random';
 
 let score =
     parseInt(localStorage.getItem('savedScore')) || 0;
+    // ---------- RELOAD PENALTY CHECK ----------
+if (sessionStorage.getItem('freshStart')) {
+    // Player just arrived from the menu. Safe!
+    sessionStorage.removeItem('freshStart'); 
+} else {
+    // 'freshStart' is missing, so this must be a reload.
+    // Apply penalty (e.g., -10 points)
+    score -= 10; 
+    localStorage.setItem('savedScore', score);
+}
+// ------------------------------------------
 
 function animateScore(isPositive) {
     const scoreEl = document.getElementById('score');
